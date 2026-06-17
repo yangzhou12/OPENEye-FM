@@ -1,12 +1,11 @@
 # OPENEye-FM
 
-OPENEye-FM is a fundus-based vision-language foundation model trained on **OPENEye-Data**, which contains **242,575 fundus photographs from 37 open-source datasets** with expert-informed disease and sign labels. The model uses unified disease-sign training with textual label descriptions to support disease classification, sign detection, fine-tuning, linear probing, and zero-shot inference.
+OPENEye-FM is a fundus-based vision-language foundation model trained on **OPENEye-Data**, which contains **242,575 fundus photographs from 38 open-source datasets** with disease and sign labels. The model uses unified disease-sign training with textual label descriptions to support disease classification, sign detection, fine-tuning, linear probing, and zero-shot inference.
 
 ---
 
 ## Highlights
 
-* **Efficient training**: pretraining takes approximately 2 hours on a single A100 GPU.
 * **Unified disease-sign learning**: harmonizes heterogeneous fundus labels into a shared disease/sign label space.
 * **Vision-language inference**: supports zero-shot disease and sign classification using text descriptions.
 * **Released resources**: includes training/evaluation code, OPENEye-Data manifest, label prompts, and OPENEye-FM checkpoint.
@@ -119,6 +118,57 @@ Disease label prompts are provided at:
 ```bash
 labels/openeye_labels.json
 ```
+
+---
+
+## Pretraining Datasets (OPENEye-Data)
+
+OPENEye-Data assembles **242,575 fundus photographs from 38 open-source datasets**, listed
+alphabetically below. Image counts are the per-dataset totals in the released manifest
+`labels/openeye_labels.csv`, and each name links to its public source.
+
+| Dataset | Images | Source |
+| ------- | -----: | ------ |
+| [ACRIMA](https://figshare.com/s/c2d31f850af14c5b5232?file=14137700) | 701 | figshare |
+| [AGAR300](https://ieee-dataport.org/open-access/diabetic-retinopathy-fundus-image-datasetagar300) | 27 | IEEE DataPort |
+| [AIROGS-light-V2](https://www.kaggle.com/datasets/deathtrooper/glaucoma-dataset-eyepacs-airogs-light-v2) | 9,506 | Kaggle |
+| [BEH](https://github.com/mirtanvirislam/Deep-Learning-Based-Glaucoma-Detection-with-Cropped-Optic-Cup-and-Disc-and-Blood-Vessel-Segmentation/tree/master/Dataset) | 634 | GitHub |
+| [BRSET](https://physionet.org/content/brazilian-ophthalmological/1.0.0/) | 16,257 | PhysioNet |
+| [CHAKSU](https://figshare.com/articles/dataset/Ch_k_u_A_glaucoma_specific_fundus_image_database/20123135) | 284 | figshare |
+| [DeepDRiD](https://github.com/deepdrdoc/DeepDRiD) | 1,599 | GitHub |
+| [DGOCF](https://figshare.com/articles/figure/Davis_Grading_of_One_and_Concatenated_Figures/4879853?file=8169134) | 9,925 | figshare |
+| [DiDR](https://www.kaggle.com/datasets/pkdarabi/diagnosis-of-diabetic-retinopathy) | 2,838 | Kaggle |
+| [DR1-2](https://figshare.com/articles/dataset/Advancing_Bag_of_Visual_Words_Representations_for_Lesion_Classification_in_Retinal_Images/953671?file=6502302) | 1,469 | figshare |
+| [DRIONS-DB](http://www.ia.uned.es/~ejcarmona/DRIONS-DB.html) | 110 | UNED |
+| [Drishti-GS](https://www.kaggle.com/datasets/lokeshsaipureddi/drishtigs-retina-dataset-for-onh-segmentation) | 101 | Kaggle |
+| [E-ophta](https://www.adcis.net/en/third-party/e-ophtha/) | 265 | ADCIS |
+| [EYEPACS](https://www.kaggle.com/c/diabetic-retinopathy-detection/data) | 34,850 | Kaggle |
+| [G1020](https://www.kaggle.com/datasets/kiamahmed/glaucoma-fundus-imaging-g1020-splitted) | 1,017 | Kaggle |
+| [GRAPE](https://springernature.figshare.com/collections/GRAPE_A_multi-modal_glaucoma_dataset_of_follow-up_visual_field_and_fundus_images_for_glaucoma_management/6406319/1) | 630 | figshare |
+| [HRF](http://www5.cs.fau.de/research/data/fundus-images/) | 45 | FAU |
+| [JICHI](https://figshare.com/articles/figure/Davis_Grading_of_One_and_Concatenated_Figures/4879853/1) | 9,927 | figshare |
+| [JustRAIGS](https://justraigs.grand-challenge.org/dataset/) | 101,180 | Grand Challenge |
+| [KEH](https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/1YRRAC) | 1,541 | Harvard Dataverse |
+| [LAG](https://github.com/smilell/AG-CNN) | 4,850 | GitHub |
+| [Modified_MuReD](https://www.kaggle.com/datasets/abhirampolisetti/modified-mured) | 10,973 | Kaggle |
+| [MuReD](https://www.kaggle.com/datasets/abhirampolisetti/multi-label-retinal-disease-mured-dataset) | 2,193 | Kaggle |
+| [ODIR-5K](https://www.kaggle.com/datasets/andrewmvd/ocular-disease-recognition-odir5k) | 6,315 | Kaggle |
+| [OIA-DDR](https://github.com/nkicsl/DDR-dataset) | 13,294 | GitHub |
+| [ORIGA](https://www.kaggle.com/datasets/sshikamaru/glaucoma-detection) | 650 | Kaggle |
+| [Papilledema](https://www.kaggle.com/datasets/shashwatwork/identification-of-pseudopapilledema) | 1,365 | Kaggle |
+| [PARAGUAYv3](https://zenodo.org/records/4647952) | 1,425 | Zenodo |
+| [REFUGE](https://ieee-dataport.org/documents/refuge-retinal-fundus-glaucoma-challenge) | 798 | IEEE DataPort |
+| [RIM-ONE](https://github.com/miag-ull/rim-one-dl) | 476 | GitHub |
+| [ROC](http://webeye.ophth.uiowa.edu/ROC/) | 100 | Univ. of Iowa |
+| [ROD](https://www.kaggle.com/datasets/gracemariabinu/retinal-occlusion-dataset) | 281 | Kaggle |
+| [ScarDat](https://github.com/li-xirong/fundus10k) | 996 | GitHub |
+| [sjchoi86-HRF](https://github.com/TheBeastCoding/glaucoma-dataset-metadata) | 601 | GitHub |
+| [SUSTech-SYSU](https://www.kaggle.com/datasets/mariaherrerot/the-sustechsysu-dataset) | 1,151 | Kaggle |
+| [ToxoFundus](https://www.kaggle.com/datasets/nafin59/ocular-toxoplasmosis-fundus-images-dataset) | 407 | Kaggle |
+| [VEIRC](https://github.com/ProfMKD/Glaucoma-dataset) | 363 | GitHub |
+| [VieAI](https://www.kaggle.com/competitions/vietai-advance-retinal-disease-detection-2020/data) | 3,431 | Kaggle |
+
+> Some links point to public mirrors of the original release.
 
 ---
 
