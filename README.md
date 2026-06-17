@@ -1,7 +1,5 @@
 # OPENEye-FM
 
-Official implementation of **“A low-cost and efficient vision-language foundation model with unified disease-sign training for cross-modality assessment and primary eye care.”**
-
 OPENEye-FM is a fundus-based vision-language foundation model trained on **OPENEye-Data**, which contains **242,575 fundus photographs from 37 open-source datasets** with expert-informed disease and sign labels. The model uses unified disease-sign training with textual label descriptions to support disease classification, sign detection, fine-tuning, linear probing, and zero-shot inference.
 
 ---
