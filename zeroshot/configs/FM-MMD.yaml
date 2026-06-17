@@ -1,0 +1,21 @@
+# Zero-shot myopic macular degeneration (FM-MMD). Edit data_root / label_path for your machine.
+# disease_book / mapping / group mirror the established OpenEye zero-shot eval.
+dataset: "FM-MMD"
+data_root: "/path/to/Datasets/Finetuning/FM-MMD"
+label_path: "/path/to/Datasets/Finetuning/FM-MMD/finetune_labels.csv"
+disease_book:
+  myopic macular degeneration: "Thinning of the retina and choroid with visible pigment changes, especially in high myopia."
+  tessellation: "Visible choroidal blood vessels near the central retina."
+  normal: "Healthy retina with clear and well-defined structures and no abnormalities."
+disease_mapping:
+  0-NoMMD: "No MMD"
+  1-MMD_Cat_1: "No MMD"
+  2-MMD_Cat_2: "myopic macular degeneration"
+  3-MMD_Cat_3: "myopic macular degeneration"
+  4-MMD_Cat_4: "myopic macular degeneration"
+disease_group:
+  # binary task: report only the abnormal class
+  # No MMD:
+  # - "normal"
+  myopic macular degeneration:
+  - "myopic macular degeneration"

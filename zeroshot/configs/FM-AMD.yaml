@@ -1,0 +1,24 @@
+# Zero-shot age-related macular degeneration (FM-AMD). Edit data_root / label_path for your machine.
+# disease_book / mapping / group mirror the established OpenEye zero-shot eval.
+dataset: "FM-AMD"
+data_root: "/path/to/Datasets/Finetuning/FM-AMD"
+label_path: "/path/to/Datasets/Finetuning/FM-AMD/finetune_labels.csv"
+disease_book:
+  amd: "Age-related macular degeneration with yellowish spots, color changes, and abnormal blood vessels in the central retina."
+  drusen: "Small yellowish deposits under the retina."
+  hard exudates: "Bright yellowish-white deposits in the retina, often forming rings or clusters."
+  pigmentary abnormalities: "Irregular dark or light patches on the retina."
+  hemorrhage: "Bleeding in the retina, ranging from small red dots to larger dark red areas."
+  choroidal neovascularization: "New abnormal blood vessels in the central retina, causing bleeding and fluid buildup in the macula."
+  normal: "Healthy retina with clear and well-defined structures and no abnormalities."
+disease_mapping:
+  0-NoAMD: "Early_AMD"
+  1-EarlyAMD: "LateAMD"
+  2-LateAMD_wet: "LateAMD"
+  3-LateAMD_dry: "LateAMD"
+disease_group:
+  # binary task: report only the abnormal class
+  # Early_AMD:
+  # - "normal"
+  LateAMD:
+  - "amd"

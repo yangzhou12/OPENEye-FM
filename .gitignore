@@ -1,0 +1,23 @@
+# Python build / cache
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Released model weights — distributed separately (too large for git; see README)
+weights/*.pth
+
+# Clean version of openeye_labels.csv
+labels/openeye_labels_clean.csv
+
+# Internal hand-over doc — not for public release
+HANDOVER_OpenEye.md
+
+# Experiment outputs & logs
+outputs/
+*.log
+
+# OS / editor cruft
+.DS_Store
+.ipynb_checkpoints/
+*.swp
+*~

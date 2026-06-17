@@ -1,0 +1,30 @@
+# Zero-shot diabetic retinopathy (FM-DR). Edit data_root / label_path for your machine.
+# disease_book / mapping / group mirror the established OpenEye zero-shot eval.
+dataset: "FM-DR"
+data_root: "/path/to/Datasets/Finetuning/FM-DR"
+label_path: "/path/to/Datasets/Finetuning/FM-DR/finetune_labels.csv"
+disease_book:
+  mild diabetic retinopathy: "Early changes in the blood vessels of the retina, with scattered tiny red dots and small bleeds."
+  moderate diabetic retinopathy: "More extensive damage to the blood vessels of the retina, with larger bleeds, more numerous red dots, and retinal swelling."
+  severe diabetic retinopathy: "Advanced diabetic eye disease with numerous new blood vessels and areas of retinal detachment."
+  proliferative diabetic retinopathy: "Extensive new blood vessels and bleeding in the retina or vitreous."
+  Microaneurysm: "Bleeding in the retina, ranging from small red dots to larger dark red areas."
+  hemorrhage: "Bleeding in the retina, ranging from small red dots to larger dark red areas."
+  Intraretinal Microvascular Abnormality: "Abnormally dilated and tortuous blood vessels within the retina, appearing as irregular red lines."
+  choroidal neovascularization: "New abnormal blood vessels in the central retina, causing bleeding and fluid buildup in the macula."
+  normal: "Healthy retina with clear and well-defined structures and no abnormalities."
+disease_mapping:
+  0-nonDR: "no DR"
+  1-mildDR: "no DR"
+  2-ModerateDR: "diabetic retinopathy"
+  3-SevereDR: "diabetic retinopathy"
+  4-ProliferativeDR: "diabetic retinopathy"
+disease_group:
+  # binary task: report only the abnormal class
+  # no DR:
+  # - "normal"
+  # - "mild diabetic retinopathy"
+  diabetic retinopathy:
+  - "severe diabetic retinopathy"
+  - "moderate diabetic retinopathy"
+  - "proliferative diabetic retinopathy"

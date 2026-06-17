@@ -1,0 +1,28 @@
+# Zero-shot 5-grade diabetic retinopathy (IDRiD). Edit data_root / label_path for your machine.
+# disease_book / mapping / group mirror the established OpenEye zero-shot eval.
+dataset: "IDRiD"
+data_root: "/path/to/Datasets/Finetuning/IDRiD"
+label_path: "/path/to/Datasets/Finetuning/IDRiD/finetune_labels.csv"
+disease_book:
+  mild diabetic retinopathy: "Early changes in the blood vessels of the retina, with scattered tiny red dots and small bleeds."
+  moderate diabetic retinopathy: "More extensive damage to the blood vessels of the retina, with larger bleeds, more numerous red dots, and retinal swelling."
+  severe diabetic retinopathy: "Advanced diabetic eye disease with numerous new blood vessels and areas of retinal detachment."
+  proliferative diabetic retinopathy: "Extensive new blood vessels and bleeding in the retina or vitreous."
+  normal: "Healthy retina with clear and well-defined structures and no abnormalities."
+disease_mapping:
+  0-nonDR: "no DR"
+  1-mildDR: "mild DR"
+  2-ModerateDR: "moderate DR"
+  3-SevereDR: "severe DR"
+  4-ProliferativeDR: "proliferative DR"
+disease_group:
+  no DR:
+  - "normal"
+  mild DR:
+  - "mild diabetic retinopathy"
+  moderate DR:
+  - "moderate diabetic retinopathy"
+  severe DR:
+  - "severe diabetic retinopathy"
+  proliferative DR:
+  - "proliferative diabetic retinopathy"

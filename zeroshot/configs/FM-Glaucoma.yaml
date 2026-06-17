@@ -1,0 +1,22 @@
+# Zero-shot glaucoma (FM-Glaucoma). Edit data_root / label_path for your machine.
+# disease_book / mapping / group mirror the established OpenEye zero-shot eval.
+dataset: "FM-Glaucoma"
+data_root: "/path/to/Datasets/Finetuning/FM-Glaucoma"
+label_path: "/path/to/Datasets/Finetuning/FM-Glaucoma/finetune_labels.csv"
+disease_book:
+  optic disc cupping: "Deepened optic cup and larger cup-to-disc ratio, indicating possible glaucoma."
+  glaucoma: "Increased optic disc cupping with a larger cup-to-disc ratio, indicating optic nerve damage."
+  optic disc edema: "Swelling of the optic disc with blurred edges and redness."
+  optic disc pallor: "Pale optic disc, indicating damage to the optic nerve."
+  papilledema: "Swelling of the optic disc due to increased intracranial pressure, often associated with headaches and vision changes."
+  normal: "Healthy retina with clear and well-defined structures and no abnormalities."
+disease_mapping:
+  0-No_Glaucoma: "normal"
+  1-Glaucoma_suspect: "glaucoma"
+  1-Yes_Glaucoma: "glaucoma"
+disease_group:
+  # binary task: report only the abnormal class
+  # normal:
+  # - "normal"
+  glaucoma:
+  - "glaucoma"

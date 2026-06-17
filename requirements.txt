@@ -1,0 +1,13 @@
+torch
+torchvision
+timm>=0.9.0
+sentence-transformers
+pandas
+pillow
+numpy
+scikit-learn
+pyyaml
+tensorboard
+tqdm
+matplotlib
+pycm
