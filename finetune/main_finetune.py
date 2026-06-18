@@ -81,7 +81,10 @@ def get_args_parser():
                         help="OpenEye checkpoint to load the backbone from")
     parser.add_argument("--linprobe", action="store_true",
                         help="freeze the backbone and train the classifier head only")
-    parser.add_argument("--eval", action="store_true", help="evaluate the best checkpoint only")
+    parser.add_argument("--eval", action="store_true", help="evaluate a finetuned checkpoint only")
+    parser.add_argument("--resume", default="", type=str,
+                        help="finetuned checkpoint to evaluate with --eval "
+                             "(defaults to <output_dir>/<task>/checkpoint-best.pth)")
 
     # Dataset
     parser.add_argument("--task", default="", type=str, help="dataset name (output subfolder)")
@@ -198,6 +201,15 @@ def main(args):
     best_ckpt_path = os.path.join(output_dir, "checkpoint-best.pth")
 
     if args.eval:
+        ckpt_path = args.resume or best_ckpt_path
+        if not os.path.exists(ckpt_path):
+            raise FileNotFoundError(
+                f"--eval needs a finetuned checkpoint; none found at {ckpt_path}. "
+                "Pass --resume <path/to/checkpoint-best.pth>.")
+        checkpoint = torch.load(ckpt_path, map_location="cpu", weights_only=False)
+        state = checkpoint["model"] if "model" in checkpoint else checkpoint
+        model_without_ddp.load_state_dict(state)
+        print(f"[eval] Loaded finetuned checkpoint from {ckpt_path}")
         evaluate(data_loader_test, model, device, output_dir, 0, "test", args.nb_classes)
         return
 

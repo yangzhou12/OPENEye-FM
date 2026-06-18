@@ -241,11 +241,14 @@ python finetune/main_finetune.py \
     --layer_decay 0.65 \
     --drop_path 0.2 \
     --use_amp \
-    --output_dir outputs/IDRiD \
+    --output_dir outputs \
     --log_dir outputs/IDRiD/logs
 ```
 
-To evaluate only:
+> The checkpoint is written to `<output_dir>/<task>/checkpoint-best.pth` — i.e.
+> `outputs/IDRiD/checkpoint-best.pth` for the command above.
+
+To evaluate a finetuned checkpoint only:
 
 ```bash
 python finetune/main_finetune.py \
@@ -284,8 +287,8 @@ python finetune/main_finetune.py \
     --layer_decay 1.0 \
     --drop_path 0.0 \
     --use_amp \
-    --output_dir outputs/IDRiD_linprobe \
-    --log_dir outputs/IDRiD_linprobe/logs
+    --output_dir outputs_linprobe \
+    --log_dir outputs_linprobe/IDRiD/logs
 ```
 
 </details>
@@ -307,7 +310,7 @@ python finetune/main_finetune.py \
     --label_path <DATA_ROOT>/IDRiD/finetune_labels.csv \
     --finetune weights/OpenEye.pth \
     --train_size 0.1 \
-    --output_dir outputs/IDRiD_fewshot
+    --output_dir outputs_fewshot
 ```
 
 </details>
