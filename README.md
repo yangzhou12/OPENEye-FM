@@ -34,7 +34,7 @@ The released checkpoint `OpenEye.pth` is hosted on Hugging Face:
 mkdir -p weights
 
 python -c "from huggingface_hub import hf_hub_download; \
-hf_hub_download('youngzhou12/OPENEye', 'OpenEye.pth', local_dir='weights')"
+hf_hub_download('youngzhou12/OPENEye-FM', 'OpenEye.pth', local_dir='weights')"
 ```
 
 Alternatively:
@@ -42,7 +42,7 @@ Alternatively:
 ```bash
 mkdir -p weights
 curl -L -o weights/OpenEye.pth \
-  https://huggingface.co/youngzhou12/OPENEye/resolve/main/OpenEye.pth
+  https://huggingface.co/youngzhou12/OPENEye-FM/resolve/main/OpenEye.pth
 ```
 
 All examples below assume the checkpoint is saved as:
