@@ -154,7 +154,7 @@ alphabetically below. Image counts are the per-dataset totals in the released ma
 | [Modified_MuReD](https://www.kaggle.com/datasets/abhirampolisetti/modified-mured) | 10,973 | Kaggle | [MuReD](https://www.kaggle.com/datasets/abhirampolisetti/multi-label-retinal-disease-mured-dataset) | 2,193 | Kaggle |
 | [ODIR-5K](https://www.kaggle.com/datasets/andrewmvd/ocular-disease-recognition-odir5k) | 6,315 | Kaggle | [OIA-DDR](https://github.com/nkicsl/DDR-dataset) | 13,294 | GitHub |
 | [ORIGA](https://www.kaggle.com/datasets/arnavjain1/glaucoma-datasets) | 650 | Kaggle | [Papilledema](https://www.kaggle.com/datasets/shashwatwork/identification-of-pseudopapilledema) | 1,365 | Kaggle |
-| [PARAGUAYv3](https://zenodo.org/records/4891308) | 1,425 | Zenodo | [REFUGE](https://ieee-dataport.org/documents/refuge-retinal-fundus-glaucoma-challenge) | 1,200 | IEEE DataPort |
+| [PARAGUAYv3](https://zenodo.org/records/4891308) | 1,425 | Zenodo | [REFUGE](https://www.kaggle.com/datasets/arnavjain1/glaucoma-datasets) | 1,200 | Kaggle |
 | [RIM-ONE](https://github.com/miag-ull/rim-one-dl) | 476 | GitHub | [ROC](http://webeye.ophth.uiowa.edu/ROC/) | 100 | Univ. of Iowa |
 | [ROD](https://www.kaggle.com/datasets/gracemariabinu/retinal-occlusion-dataset) | 281 | Kaggle | [ScarDat](https://github.com/li-xirong/fundus10k) | 996 | GitHub |
 | [sjchoi86-HRF](https://github.com/TheBeastCoding/glaucoma-dataset-metadata) | 601 | GitHub | [SUSTech-SYSU](https://www.kaggle.com/datasets/mariaherrerot/the-sustechsysu-dataset) | 1,151 | Kaggle |
@@ -177,8 +177,9 @@ We release the labels only. To rebuild the images:
 
 1. **Download** each dataset from the source linked in the table above. Some sources ask for an
    account or a data-use agreement first: BRSET (PhysioNet credentialing), JustRAIGS (Grand
-   Challenge registration), REFUGE and AGAR300 (IEEE DataPort login) and ScarDat (request form).
-   For PARAGUAYv3, download `V03.zip` (version 0.3).
+   Challenge registration), AGAR300 (IEEE DataPort login) and ScarDat (request form).
+   For PARAGUAYv3, download `V03.zip` (version 0.3). ORIGA and REFUGE come from the same Kaggle
+   download: unpack it once and pass it for both, e.g. `--raw ORIGA=PATH REFUGE=PATH`.
 2. **Unpack** each download into its own folder under one root, named exactly as in the `dataset`
    column. Extra parent folders created by unpacking are fine, but nested archives must be unpacked
    too (for example all six `JustRAIGS_Train_*.zip`, or VEIRC's `.7z` parts).
