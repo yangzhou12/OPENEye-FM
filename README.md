@@ -103,15 +103,12 @@ For pretraining, the label CSV should follow the OPENEye-Data format:
 | `label`       | 36-dimensional disease label                                    |
 | `syn_label`   | GPT-4o synthetic sign label                                     |
 | `image_path`  | Image path relative to the dataset folder                       |
-| `source_path` | Path/filename of the image within its original public dataset   |
+| `source_path` | Path of the image inside its public download                     |
 
 Unknown labels are marked as `-100` and ignored during loss computation.
 
-We release only the labels. The `source_path` column lets you reconstruct OPENEye-Data from the
-public sources: for datasets with a recorded source layout (the numbered-CSV and rebuilt datasets) it
-is the original-dataset-relative path; for the rest it is the original filename, which is unique
-within that dataset. Download each dataset from its source (see the table below) and place the images
-under `<data_path>/<dataset>/` so that `image_path` resolves.
+We release only the labels. To rebuild the images from their public sources, see
+[Reconstruct OPENEye-Data](#reconstruct-openeye-data).
 
 The image path is resolved as:
 
@@ -157,7 +154,7 @@ alphabetically below. Image counts are the per-dataset totals in the released ma
 | [Modified_MuReD](https://www.kaggle.com/datasets/abhirampolisetti/modified-mured) | 10,973 | Kaggle | [MuReD](https://www.kaggle.com/datasets/abhirampolisetti/multi-label-retinal-disease-mured-dataset) | 2,193 | Kaggle |
 | [ODIR-5K](https://www.kaggle.com/datasets/andrewmvd/ocular-disease-recognition-odir5k) | 6,315 | Kaggle | [OIA-DDR](https://github.com/nkicsl/DDR-dataset) | 13,294 | GitHub |
 | [ORIGA](https://www.kaggle.com/datasets/sshikamaru/glaucoma-detection) | 650 | Kaggle | [Papilledema](https://www.kaggle.com/datasets/shashwatwork/identification-of-pseudopapilledema) | 1,365 | Kaggle |
-| [PARAGUAYv3](https://zenodo.org/records/4647952) | 1,425 | Zenodo | [REFUGE](https://ieee-dataport.org/documents/refuge-retinal-fundus-glaucoma-challenge) | 1,200 | IEEE DataPort |
+| [PARAGUAYv3](https://zenodo.org/records/4891308) | 1,425 | Zenodo | [REFUGE](https://ieee-dataport.org/documents/refuge-retinal-fundus-glaucoma-challenge) | 1,200 | IEEE DataPort |
 | [RIM-ONE](https://github.com/miag-ull/rim-one-dl) | 476 | GitHub | [ROC](http://webeye.ophth.uiowa.edu/ROC/) | 100 | Univ. of Iowa |
 | [ROD](https://www.kaggle.com/datasets/gracemariabinu/retinal-occlusion-dataset) | 281 | Kaggle | [ScarDat](https://github.com/li-xirong/fundus10k) | 996 | GitHub |
 | [sjchoi86-HRF](https://github.com/TheBeastCoding/glaucoma-dataset-metadata) | 601 | GitHub | [SUSTech-SYSU](https://www.kaggle.com/datasets/mariaherrerot/the-sustechsysu-dataset) | 1,151 | Kaggle |
@@ -171,6 +168,51 @@ alphabetically below. Image counts are the per-dataset totals in the released ma
 > **Note:** Per-dataset image counts may differ from the original source datasets. We applied
 > filtering to remove some noisy or low-quality images, so the totals above reflect the curated
 > OPENEye-Data rather than the full source releases.
+
+---
+
+## Reconstruct OPENEye-Data
+
+We release the labels only. To rebuild the images:
+
+1. **Download** each dataset from the source linked in the table above. Some sources ask for an
+   account or a data-use agreement first: BRSET (PhysioNet credentialing), JustRAIGS (Grand
+   Challenge registration), REFUGE and AGAR300 (IEEE DataPort login) and ScarDat (request form).
+   For PARAGUAYv3, download `V03.zip` (version 0.3).
+2. **Unpack** each download into its own folder under one root, named exactly as in the `dataset`
+   column. Extra parent folders created by unpacking are fine, but nested archives must be unpacked
+   too (for example all six `JustRAIGS_Train_*.zip`, or VEIRC's `.7z` parts).
+
+   ```
+   raw/
+   ├── ACRIMA/
+   ├── AGAR300/
+   ├── ...
+   └── VietAI/
+   ```
+
+3. **Build** the dataset:
+
+   ```bash
+   python scripts/build_openeye_data.py --raw_root raw --data_path /path/to/OPENEye-Data
+   ```
+
+The script finds each image in its download through `source_path` and writes it to
+`<data_path>/<dataset>/<image_path>`, converting the file format where the release uses another one
+(for example PNG or TIFF to JPEG). It prints a per-dataset table of found and missing images and
+lists anything it could not find in `<data_path>/missing.csv`. Re-running it skips images that are
+already written.
+
+| Option | Use |
+| ------ | --- |
+| `--check` | Test your downloads without writing anything |
+| `--datasets A B` | Build only these datasets |
+| `--raw DATASET=PATH` | Read a dataset from another folder |
+| `--link` | Hard-link unchanged files instead of copying them |
+
+Pass the same `--data_path` to pretraining. Rebuilt images have the same content as the images we
+trained on, but their resolution and encoding can differ from our copies; the pretraining
+transforms resize every input.
 
 ---
 
@@ -368,6 +410,7 @@ OPENEye-FM/
 │   ├── openeye_labels.json       # Disease label prompts
 │   ├── openeye_labels.csv        # OPENEye-Data manifest
 ├── scripts/
+│   ├── build_openeye_data.py     # Rebuild OPENEye-Data from the public sources
 │   └── run_pretrain.sh
 ├── finetune/
 │   ├── main_finetune.py
