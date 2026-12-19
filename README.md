@@ -162,7 +162,7 @@ alphabetically below. Image counts are the per-dataset totals in the released ma
 | [ROD](https://www.kaggle.com/datasets/gracemariabinu/retinal-occlusion-dataset) | 281 | Kaggle | [ScarDat](https://github.com/li-xirong/fundus10k) | 996 | GitHub |
 | [sjchoi86-HRF](https://github.com/TheBeastCoding/glaucoma-dataset-metadata) | 601 | GitHub | [SUSTech-SYSU](https://www.kaggle.com/datasets/mariaherrerot/the-sustechsysu-dataset) | 1,151 | Kaggle |
 | [ToxoFundus](https://www.kaggle.com/datasets/nafin59/ocular-toxoplasmosis-fundus-images-dataset) | 407 | Kaggle | [VEIRC](https://github.com/ProfMKD/Glaucoma-dataset) | 364 | GitHub |
-| [VieAI](https://www.kaggle.com/competitions/vietai-advance-retinal-disease-detection-2020/data) | 3,431 | Kaggle | | | |
+| [VietAI](https://www.kaggle.com/competitions/vietai-advance-retinal-disease-detection-2020/data) | 3,431 | Kaggle | | | |
 
 </details>
 
