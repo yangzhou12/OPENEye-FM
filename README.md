@@ -153,7 +153,7 @@ alphabetically below. Image counts are the per-dataset totals in the released ma
 | [KEH](https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/1YRRAC) | 1,544 | Harvard Dataverse | [LAG](https://github.com/smilell/AG-CNN) | 4,850 | GitHub |
 | [Modified_MuReD](https://www.kaggle.com/datasets/abhirampolisetti/modified-mured) | 10,973 | Kaggle | [MuReD](https://www.kaggle.com/datasets/abhirampolisetti/multi-label-retinal-disease-mured-dataset) | 2,193 | Kaggle |
 | [ODIR-5K](https://www.kaggle.com/datasets/andrewmvd/ocular-disease-recognition-odir5k) | 6,315 | Kaggle | [OIA-DDR](https://github.com/nkicsl/DDR-dataset) | 13,294 | GitHub |
-| [ORIGA](https://www.kaggle.com/datasets/sshikamaru/glaucoma-detection) | 650 | Kaggle | [Papilledema](https://www.kaggle.com/datasets/shashwatwork/identification-of-pseudopapilledema) | 1,365 | Kaggle |
+| [ORIGA](https://www.kaggle.com/datasets/arnavjain1/glaucoma-datasets) | 650 | Kaggle | [Papilledema](https://www.kaggle.com/datasets/shashwatwork/identification-of-pseudopapilledema) | 1,365 | Kaggle |
 | [PARAGUAYv3](https://zenodo.org/records/4891308) | 1,425 | Zenodo | [REFUGE](https://ieee-dataport.org/documents/refuge-retinal-fundus-glaucoma-challenge) | 1,200 | IEEE DataPort |
 | [RIM-ONE](https://github.com/miag-ull/rim-one-dl) | 476 | GitHub | [ROC](http://webeye.ophth.uiowa.edu/ROC/) | 100 | Univ. of Iowa |
 | [ROD](https://www.kaggle.com/datasets/gracemariabinu/retinal-occlusion-dataset) | 281 | Kaggle | [ScarDat](https://github.com/li-xirong/fundus10k) | 996 | GitHub |
