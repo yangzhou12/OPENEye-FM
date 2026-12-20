@@ -69,8 +69,8 @@ Sample image: `IDRiD_362` from the [Indian Diabetic Retinopathy Image Dataset](h
 
 ## Model
 
-| | |
-| - | - |
+| Component | Details |
+| --------- | ------- |
 | Image encoder | ViT-B/14 with 4 registers, initialised from DINOv2 ([`vit_base_patch14_reg4_dinov2.lvd142m`](https://huggingface.co/timm/vit_base_patch14_reg4_dinov2.lvd142m)) |
 | Text encoder | Sentence-BERT [`all-MiniLM-L6-v2`](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2), frozen |
 | Input / output | 224 × 224 colour fundus photograph → 36 label logits |
