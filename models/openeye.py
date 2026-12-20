@@ -297,8 +297,13 @@ class VitEye(nn.Module):
 def vit_base_dinov2(**kwargs) -> VitEye:
     """OpenEye ViT-B/14 with 4 register tokens (DINOv2 ``lvd142m`` backbone).
 
-    This is the architecture of the released ``OpenEye.pth``.
+    This is the architecture of the released ``OpenEye.pth``. Scores come from the text
+    book, so the timm classification head is unused; it is omitted unless ``num_classes`` is
+    given (the checkpoint's unused head weights are then simply ignored when loading).
+    Average pooling (``global_pool="avg"``) is the released configuration and the default.
     """
+    kwargs.setdefault("num_classes", 0)
+    kwargs.setdefault("global_pool", "avg")
     return VitEye(
         patch_size=14,
         in_chans=3,

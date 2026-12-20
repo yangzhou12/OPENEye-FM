@@ -1,143 +1,138 @@
 # OPENEye-FM
 
-OPENEye-FM is a fundus-based vision-language foundation model trained on **OPENEye-Data**, which contains **233,651 fundus photographs from 37 open-source datasets** with disease and sign labels. The model uses unified disease-sign training with textual label descriptions to support disease classification, sign detection, fine-tuning, linear probing, and zero-shot inference.
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Model on Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Model-OPENEye--FM-yellow)](https://huggingface.co/youngzhou12/OPENEye-FM)
 
----
+Official code for **"A unified disease-sign vision language foundation model for efficient
+ophthalmic adaptation"** (under review).
 
-## Highlights
+OPENEye-FM is a vision-language foundation model for colour fundus photographs, trained on
+**OPENEye-Data**: 233,651 images from 37 open-source datasets whose 182 original annotations were
+harmonised into 36 disease and sign labels. It supports classification, fine-tuning, linear probing,
+few-shot and zero-shot inference, and was pretrained in about 2 hours on one NVIDIA A100 GPU.
 
-* **Unified disease-sign learning**: harmonizes heterogeneous fundus labels into a shared disease/sign label space.
-* **Vision-language inference**: supports zero-shot disease and sign classification using text descriptions.
-* **Released resources**: includes training/evaluation code, OPENEye-Data manifest, label prompts, and OPENEye-FM checkpoint.
+| Evaluation (paper) | AUC | F1 |
+| ------------------ | --- | -- |
+| 11 disease classification tasks, mean | 93.2% | 65.3% |
+| Zero-shot disease detection, mean | 89.8% | 55.0% |
 
----
-
-## Installation
+## Setup
 
 ```bash
-git clone https://github.com/yangzhou12/OPENEye-FM.git
-cd OPENEye-FM
-
-conda create -n openeye python=3.10 -y
-conda activate openeye
-
+git clone https://github.com/yangzhou12/OPENEye-FM.git && cd OPENEye-FM
+conda create -n openeye python=3.11 -y && conda activate openeye
 pip install -r requirements.txt
-```
 
----
-
-## Download Checkpoint
-
-The released checkpoint `OpenEye.pth` is hosted on Hugging Face:
-
-```bash
 mkdir -p weights
-
-python -c "from huggingface_hub import hf_hub_download; \
-hf_hub_download('youngzhou12/OPENEye-FM', 'OpenEye.pth', local_dir='weights')"
+curl -L -o weights/OpenEye.pth https://huggingface.co/youngzhou12/OPENEye-FM/resolve/main/OpenEye.pth
 ```
 
-Alternatively:
-
-```bash
-mkdir -p weights
-curl -L -o weights/OpenEye.pth \
-  https://huggingface.co/youngzhou12/OPENEye-FM/resolve/main/OpenEye.pth
-```
-
-All examples below assume the checkpoint is saved as:
-
-```bash
-weights/OpenEye.pth
-```
-
----
+Tested with PyTorch 2.7.1 (CUDA 12.6), timm 1.0.20 and sentence-transformers 5.5.0.
 
 ## Quick Start
 
-<details>
-<summary><b>Show usage</b></summary>
-
-### Load the Model
+After Setup, run this from the repository root. It scores the sample image
+`examples/IDRiD_362.jpg` zero-shot against four conditions described in text:
 
 ```python
-import torch
+import json, torch
+from PIL import Image
 from models import openeye
-from inference import load_openeye_checkpoint
+from inference import load_openeye_checkpoint, build_eval_transform
 
-model = openeye.vit_base_dinov2(
-    img_size=224,
-    num_classes=36,
-    drop_path_rate=0.0,
-    global_pool="avg",
-    dynamic_img_size=True,
-)
-
+model = openeye.vit_base_dinov2().eval()
 load_openeye_checkpoint(model, "weights/OpenEye.pth")
-model.eval()
 
-x = torch.randn(1, 3, 224, 224)
-logits = model(x)
-print(logits.shape)  # [1, 36]
+text = json.load(open("labels/openeye_labels.json"))  # label -> description; any text works
+classes = ["normal", "diabetic retinopathy", "glaucoma", "amd"]
+book = model.encode_prompts([[f"{c}: {text[c]}"] for c in classes])
+
+image = build_eval_transform()(Image.open("examples/IDRiD_362.jpg").convert("RGB"))[None]
+with torch.no_grad():
+    scores = model(image, book=book).sigmoid()[0]
+print({c: round(s, 3) for c, s in zip(classes, scores.tolist())})
 ```
 
-### Single-Image Inference
+```text
+{'normal': 0.001, 'diabetic retinopathy': 0.944, 'glaucoma': 0.056, 'amd': 0.0}
+```
+
+Swap in your own image or class descriptions. Scores are independent sigmoids, so compare them
+rather than expecting them to sum to 1. To rank all 36 training labels instead:
 
 ```bash
-python inference.py --image examples/fundus.jpg --checkpoint weights/OpenEye.pth
+python inference.py --image examples/IDRiD_362.jpg
 ```
+
+Sample image: `IDRiD_362` from the [Indian Diabetic Retinopathy Image Dataset](https://idrid.grand-challenge.org/)
+(Porwal et al., 2018), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); cropped and resized.
+
+## Model
+
+| | |
+| - | - |
+| Image encoder | ViT-B/14 with 4 registers, initialised from DINOv2 ([`vit_base_patch14_reg4_dinov2.lvd142m`](https://huggingface.co/timm/vit_base_patch14_reg4_dinov2.lvd142m)) |
+| Text encoder | Sentence-BERT [`all-MiniLM-L6-v2`](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2), frozen |
+| Input / output | 224 × 224 colour fundus photograph → 36 label logits |
+| Training | Masked multi-label BCE on OPENEye-Data human labels; unknown labels ignored |
+
+<details>
+<summary><b>The 36 labels (output order)</b></summary>
+
+0. abnormal
+1. amd
+2. arteriosclerotic retinopathy
+3. blood vessel abnormalities
+4. central serous retinopathy
+5. choroidal neovascularization
+6. diabetes
+7. diabetic retinopathy
+8. drusen
+9. glaucoma
+10. hard exudates
+11. hemorrhage
+12. hypertension
+13. hypertensive retinopathy
+14. laser scar
+15. macular edema
+16. media opacity
+17. microaneurysms
+18. mild diabetic retinopathy
+19. moderate diabetic retinopathy
+20. myopic macular degeneration
+21. nevus
+22. optic disc cupping
+23. optic disc edema
+24. optic disc pallor
+25. papilledema
+26. proliferative diabetic retinopathy
+27. pseudopapilledema
+28. retinal artery occlusion
+29. retinal detachment
+30. retinitis
+31. severe diabetic retinopathy
+32. soft exudates
+33. tessellation
+34. ungradable
+35. normal
 
 </details>
 
----
+## OPENEye-Data
 
-## Data Format
+We release the labels; the images stay with their sources. `labels/openeye_labels.csv` has one row
+per image:
 
-For pretraining, the label CSV should follow the OPENEye-Data format:
-
-| Column        | Description                                                      |
-| ------------- | --------------------------------------------------------------- |
-| `image_id`    | Image identifier                                                |
-| `dataset`     | Dataset folder name                                             |
-| `modality`    | Imaging modality                                                |
-| `label`       | 36-dimensional disease label                                    |
-| `syn_label`   | GPT-4o synthetic sign label                                     |
-| `image_path`  | Image path relative to the dataset folder                       |
-| `source_path` | Path of the image inside its public download                     |
-
-Unknown labels are marked as `-100` and ignored during loss computation.
-
-We release only the labels. To rebuild the images from their public sources, see
-[Reconstruct OPENEye-Data](#reconstruct-openeye-data).
-
-The image path is resolved as:
-
-```bash
-<data_path>/<dataset>/<image_path>
-```
-
-The released manifest is provided at:
-
-```bash
-labels/openeye_labels.csv
-```
-
-Disease label prompts are provided at:
-
-```bash
-labels/openeye_labels.json
-```
-
----
-
-## Pretraining Datasets (OPENEye-Data)
-
-OPENEye-Data assembles **233,651 fundus photographs from 37 open-source datasets**, listed
-alphabetically below. Image counts are the per-dataset totals in the released manifest
-`labels/openeye_labels.csv`, and each name links to its public source.
+| Column | Description |
+| ------ | ----------- |
+| `image_id`, `dataset`, `modality` | Image identifier, dataset name, modality |
+| `label` | 36 disease and sign labels; `-100` = unknown |
+| `syn_label` | GPT-4o sign labels for the paper's OPENEye-Syn variant; not used by the released model |
+| `image_path` | Path under `<data_path>/<dataset>/` |
+| `source_path` | Path inside the dataset's public download |
 
 <details>
-<summary><b>Show all 37 datasets</b></summary>
+<summary><b>The 37 source datasets</b></summary>
 
 | Dataset | Images | Source | Dataset | Images | Source |
 | ------- | -----: | ------ | ------- | -----: | ------ |
@@ -163,304 +158,87 @@ alphabetically below. Image counts are the per-dataset totals in the released ma
 
 </details>
 
-> Some links point to public mirrors of the original release.
+Counts can be lower than in the sources because noisy images were removed. Each source's licence
+applies to its images; several are non-commercial and LAG may not be redistributed.
 
-> **Note:** Per-dataset image counts may differ from the original source datasets. We applied
-> filtering to remove some noisy or low-quality images, so the totals above reflect the curated
-> OPENEye-Data rather than the full source releases.
+### Rebuild the images
 
----
-
-## Reconstruct OPENEye-Data
-
-We release the labels only. To rebuild the images:
-
-1. **Download** each dataset from the source linked in the table above. Some sources ask for an
-   account or a data-use agreement first: BRSET (PhysioNet credentialing), JustRAIGS (Grand
-   Challenge registration), AGAR300 (IEEE DataPort login), LAG (the download password is
-   requested from the authors, see their repository) and ScarDat (request form).
-   For PARAGUAYv3, download `V03.zip` (version 0.3). ORIGA and REFUGE come from the same Kaggle
-   download: unpack it once and pass it for both, e.g. `--raw ORIGA=PATH REFUGE=PATH`.
-2. **Unpack** each download into its own folder under one root, named exactly as in the `dataset`
-   column. Extra parent folders created by unpacking are fine, but nested archives must be unpacked
-   too (for example all six `JustRAIGS_Train_*.zip`, or VEIRC's `.7z` parts).
-
-   ```
-   raw/
-   ├── ACRIMA/
-   ├── AGAR300/
-   ├── ...
-   └── VietAI/
-   ```
-
-3. **Build** the dataset:
-
-   ```bash
-   python scripts/build_openeye_data.py --raw_root raw --data_path /path/to/OPENEye-Data
-   ```
-
-The script finds each image in its download through `source_path` and writes it to
-`<data_path>/<dataset>/<image_path>`, converting the file format where the release uses another one
-(for example PNG or TIFF to JPEG). It prints a per-dataset table of found and missing images and
-lists anything it could not find in `<data_path>/missing.csv`. Re-running it skips images that are
-already written.
-
-| Option | Use |
-| ------ | --- |
-| `--check` | Test your downloads without writing anything |
-| `--datasets A B` | Build only these datasets |
-| `--raw DATASET=PATH` | Read a dataset from another folder |
-| `--link` | Hard-link unchanged files instead of copying them |
-
-Pass the same `--data_path` to pretraining. Rebuilt images have the same content as the images we
-trained on, but their resolution and encoding can differ from our copies; the pretraining
-transforms resize every input.
-
----
-
-## Pretraining
-
-<details>
-<summary><b>Show commands</b></summary>
-
-Edit the data paths in `scripts/run_pretrain.sh`, then run:
+1. Download each dataset from the table. BRSET needs PhysioNet credentialing, JustRAIGS Grand
+   Challenge registration, AGAR300 an IEEE DataPort login, LAG a password from its authors and
+   ScarDat a request form. For PARAGUAYv3 take `V03.zip`.
+2. Unpack each into `raw/<dataset>/`, named as in the `dataset` column, including nested archives
+   (all `JustRAIGS_Train_*.zip`, VEIRC's `.7z` parts).
+3. Run:
 
 ```bash
-bash scripts/run_pretrain.sh
+python scripts/build_openeye_data.py --raw_root raw --data_path /path/to/OPENEye-Data
 ```
 
-Main entry point:
+The script finds each image by `source_path`, converts formats where needed, and lists anything
+missing in `missing.csv`. Options: `--check` (test only), `--datasets A B` (subset),
+`--raw NAME=PATH` (download elsewhere; ORIGA and REFUGE share one Kaggle download, so pass it for
+both), `--link` (hard-link instead of copy). Rebuilt images match ours in content; resolution and
+encoding may differ.
+
+## Training and Evaluation
+
+**Pretraining.** Save the DINOv2 initialisation, then run the recipe (10 epochs, 224 px):
 
 ```bash
-main_pretrain.py
+python -c "import timm, torch; torch.save(timm.create_model('vit_base_patch14_reg4_dinov2.lvd142m', \
+pretrained=True).state_dict(), 'weights/dinov2_reg4.pth')"
+
+DATA_ROOT=/path/to/OPENEye-Data BACKBONE_CKPT=weights/dinov2_reg4.pth \
+LABEL_CSV=labels/openeye_labels.csv OUTPUT_DIR=output/openeye NPROC=4 bash scripts/run_pretrain.sh
 ```
 
-The model is trained with masked multi-label binary cross-entropy, allowing missing labels to be ignored.
-
-</details>
-
----
-
-## Downstream Fine-Tuning
-
-<details>
-<summary><b>Show commands</b></summary>
-
-Fine-tuning uses the OPENEye-FM image encoder and trains a task-specific classification head.
-
-Expected downstream dataset format:
+**Downstream tasks.** Each dataset needs `<DATA_ROOT>/<name>/finetune_labels.csv`
+(`image_path,label,split`, split = train/val/test) and its images.
 
 ```bash
-<DATA_ROOT>/<DATASET_NAME>/
-├── finetune_labels.csv
-└── images/
+python finetune/main_finetune.py --task IDRiD --nb_classes 5 \
+    --data_path <DATA_ROOT>/IDRiD --label_path <DATA_ROOT>/IDRiD/finetune_labels.csv \
+    --finetune weights/OpenEye.pth --input_size 224 --global_pool avg \
+    --epochs 50 --batch_size 16 --blr 5e-3 --layer_decay 0.65 --drop_path 0.2 \
+    --use_amp --output_dir outputs
 ```
 
-The `finetune_labels.csv` file should contain:
+| Mode | Change to the command above |
+| ---- | --------------------------- |
+| Linear probing | add `--linprobe`; use `--blr 1e-3 --layer_decay 1.0 --drop_path 0.0` |
+| Few-shot | add `--train_size 0.1` (fraction of the training split) |
+| Evaluate only | `--eval --resume outputs/IDRiD/checkpoint-best.pth` instead of `--finetune` |
 
-```csv
-image_path,label,split
-```
+Results go to `<output_dir>/<task>/`: `checkpoint-best.pth`, `metrics_val.csv`, `metrics_test.csv`
+(AUROC, AUPRC, accuracy, sensitivity, specificity, F1, Brier score), `model_pred.pkl` and
+`confusion_matrix_test.jpg`.
 
-where `split` is one of:
-
-```text
-train, val, test
-```
-
-Example fine-tuning command:
+**Zero-shot.** Set `data_root` and `label_path` in a config under `zeroshot/configs/` (`IDRiD.yaml`
+is public; `FM-*.yaml` are private SEED sets, kept as format examples), then:
 
 ```bash
-python finetune/main_finetune.py \
-    --task IDRiD \
-    --nb_classes 5 \
-    --data_path <DATA_ROOT>/IDRiD \
-    --label_path <DATA_ROOT>/IDRiD/finetune_labels.csv \
-    --finetune weights/OpenEye.pth \
-    --input_size 224 \
-    --global_pool avg \
-    --epochs 50 \
-    --batch_size 16 \
-    --blr 5e-3 \
-    --layer_decay 0.65 \
-    --drop_path 0.2 \
-    --use_amp \
-    --output_dir outputs \
-    --log_dir outputs/IDRiD/logs
+python zeroshot/main_zeroshot.py --config zeroshot/configs/IDRiD.yaml \
+    --finetune weights/OpenEye.pth --input_size 224 --global_pool avg --use_amp \
+    --output_dir outputs/zeroshot
 ```
 
-> The checkpoint is written to `<output_dir>/<task>/checkpoint-best.pth` — i.e.
-> `outputs/IDRiD/checkpoint-best.pth` for the command above.
+## License and Acknowledgements
 
-To evaluate a finetuned checkpoint only:
-
-```bash
-python finetune/main_finetune.py \
-    --eval \
-    --resume outputs/IDRiD/checkpoint-best.pth \
-    --task IDRiD \
-    --nb_classes 5 \
-    --data_path <DATA_ROOT>/IDRiD \
-    --label_path <DATA_ROOT>/IDRiD/finetune_labels.csv
-```
-
-</details>
-
----
-
-## Linear Probing
-
-<details>
-<summary><b>Show commands</b></summary>
-
-Linear probing freezes the backbone and trains only the classifier head.
-
-```bash
-python finetune/main_finetune.py \
-    --linprobe \
-    --task IDRiD \
-    --nb_classes 5 \
-    --data_path <DATA_ROOT>/IDRiD \
-    --label_path <DATA_ROOT>/IDRiD/finetune_labels.csv \
-    --finetune weights/OpenEye.pth \
-    --input_size 224 \
-    --global_pool avg \
-    --epochs 50 \
-    --batch_size 16 \
-    --blr 1e-3 \
-    --layer_decay 1.0 \
-    --drop_path 0.0 \
-    --use_amp \
-    --output_dir outputs_linprobe \
-    --log_dir outputs_linprobe/IDRiD/logs
-```
-
-</details>
-
----
-
-## Few-Shot Evaluation
-
-<details>
-<summary><b>Show commands</b></summary>
-
-Use `--train_size` to subsample the training split.
-
-```bash
-python finetune/main_finetune.py \
-    --task IDRiD \
-    --nb_classes 5 \
-    --data_path <DATA_ROOT>/IDRiD \
-    --label_path <DATA_ROOT>/IDRiD/finetune_labels.csv \
-    --finetune weights/OpenEye.pth \
-    --train_size 0.1 \
-    --output_dir outputs_fewshot
-```
-
-</details>
-
----
-
-## Zero-Shot Classification
-
-<details>
-<summary><b>Show commands</b></summary>
-
-Zero-shot evaluation uses the full vision-language model. Dataset-specific prompts and label mappings are defined in:
-
-```bash
-zeroshot/configs/
-```
-
-Example:
-
-```bash
-python zeroshot/main_zeroshot.py \
-    --config zeroshot/configs/FM-Glaucoma.yaml \
-    --finetune weights/OpenEye.pth \
-    --output_dir outputs/zeroshot \
-    --input_size 224 \
-    --global_pool avg \
-    --use_amp
-```
-
-To run all provided zero-shot configurations:
-
-```bash
-bash zeroshot/scripts/zeroshot.sh
-```
-
-</details>
-
----
-
-## Repository Structure
-
-<details>
-<summary><b>Show repository layout</b></summary>
-
-```bash
-OPENEye-FM/
-├── main_pretrain.py              # Pretraining entry point
-├── engine_pretrain.py            # Pretraining loop
-├── inference.py                  # Single-image inference and checkpoint loading
-├── losses.py                     # Masked BCE loss
-├── models/
-│   └── openeye.py                # OPENEye-FM model
-├── util/                         # Dataset and training utilities
-├── labels/
-│   ├── openeye_labels.json       # Disease label prompts
-│   ├── openeye_labels.csv        # OPENEye-Data manifest
-├── scripts/
-│   ├── build_openeye_data.py     # Rebuild OPENEye-Data from the public sources
-│   └── run_pretrain.sh
-├── finetune/
-│   ├── main_finetune.py
-│   └── scripts/
-├── zeroshot/
-│   ├── main_zeroshot.py
-│   ├── configs/
-│   └── scripts/
-└── weights/
-    └── OpenEye.pth
-```
-
-</details>
-
----
-
-## Evaluation Outputs
-
-Training and evaluation results are saved under the specified `--output_dir`.
-
-Typical outputs include:
-
-```bash
-checkpoint-best.pth
-metrics_val.csv
-metrics_test.csv
-metrics_per_class.csv
-```
-
-Reported metrics include AUROC, AUPRC, accuracy, sensitivity, specificity, F1, and Brier score where applicable.
-
----
+Code and weights are released under the [MIT License](LICENSE). OPENEye-FM builds on
+[DINOv2](https://github.com/facebookresearch/dinov2),
+[timm](https://github.com/huggingface/pytorch-image-models),
+[Sentence-Transformers](https://www.sbert.net) and [MAE](https://github.com/facebookresearch/mae).
+We thank the creators of the 37 public datasets.
 
 ## Citation
 
-If you use OPENEye-FM, OPENEye-Data, or this code, please cite:
-
 ```bibtex
-@article{openeye_fm,
-  title   = {A low-cost and efficient vision-language foundation model with unified disease-sign training for cross-modality assessment and primary eye care},
-  author  = {Zhou, Yang and Soh, Zhi Da and Yu, Kai and Thakur, Sahil and Bai, Yang and Wei, Hongyu and Lee, Zann and Peng, Qingsheng and Xue, Can Can and Zhou, Jun and Lei, Xiaofeng and Feng, Yanqin and Goh, Rick Siow Mong and Liu, Yong and Cheng, Ching-Yu},
-  journal = {Under Review in the Lancet Digital Health},
-  year    = {2026},
+@misc{zhou2026openeyefm,
+  title  = {A unified disease-sign vision language foundation model for efficient ophthalmic adaptation},
+  author = {Zhou, Yang and Soh, Zhi Da and Yu, Kai and Thakur, Sahil and Bai, Yang and Wei, Hongyu and Lee, Zann and Peng, Qingsheng and Xue, Can Can and Zhou, Jun and Lei, Xiaofeng and Feng, Yangqin and Goh, Rick Siow Mong and Liu, Yong and Cheng, Ching-Yu},
+  year   = {2026},
+  note   = {Under review}
 }
 ```
 
----
-
-## Disclaimer
-
-OPENEye-FM is intended for research purposes only. It is not approved for clinical diagnosis or treatment decision-making. Clinical deployment requires appropriate validation, regulatory approval, and supervision by qualified healthcare professionals.
+**Disclaimer.** For research use only; not approved for clinical diagnosis or treatment decisions.
