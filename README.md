@@ -177,7 +177,8 @@ We release the labels only. To rebuild the images:
 
 1. **Download** each dataset from the source linked in the table above. Some sources ask for an
    account or a data-use agreement first: BRSET (PhysioNet credentialing), JustRAIGS (Grand
-   Challenge registration), AGAR300 (IEEE DataPort login) and ScarDat (request form).
+   Challenge registration), AGAR300 (IEEE DataPort login), LAG (the download password is
+   requested from the authors, see their repository) and ScarDat (request form).
    For PARAGUAYv3, download `V03.zip` (version 0.3). ORIGA and REFUGE come from the same Kaggle
    download: unpack it once and pass it for both, e.g. `--raw ORIGA=PATH REFUGE=PATH`.
 2. **Unpack** each download into its own folder under one root, named exactly as in the `dataset`
