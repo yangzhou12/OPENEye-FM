@@ -1,6 +1,6 @@
 torch
 torchvision
-timm>=0.9.0
+timm>=0.9.9
 sentence-transformers
 pandas
 pillow
